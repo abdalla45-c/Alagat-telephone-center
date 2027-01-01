@@ -1,0 +1,14 @@
+<!-- ضعه داخل <head> قبل </head> -->
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0f172a" />
+
+<!-- ضعه في نهاية <body> قبل </body> -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.error('SW registration failed:', err);
+      });
+    });
+  }
+</script>
