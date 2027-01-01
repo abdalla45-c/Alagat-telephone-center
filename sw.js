@@ -1,4 +1,4 @@
-const CACHE_NAME = "alagat-center-v3";
+const CACHE_NAME = "alagat-center-v4";
 const ASSETS = [
   "./",
   "./index.html",
