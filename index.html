@@ -3,10 +3,33 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#040811" id="metaThemeColor" />
+  <meta name="theme-color" content="#f7f5f0" id="metaThemeColor" />
   <title>علاقات سنتر — ERP محاسبي متكامل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root{
+      --bg:#f7f5f0;
+      --bg-grad:none;
+      --surface:#ffffff;
+      --card:#ffffff;
+      --card-solid:#ffffff;
+      --card-2:#f4f1ea;
+      --pill-soft:#efeae1;
+      --text:#17221d;
+      --text-soft:#3d4c45;
+      --muted:#6c7872;
+      --border:#e4dfd5;
+      --tabs-bg:#ffffff;
+      --chip-bg:#efeae1;
+      --grid-line:#ebe6dc;
+      --accent:#0f5132;
+      --accent-2:#146c43;
+      --green:#146c43; --green-glow:#198754; --blue:#0f5132; --purple:#3d5a4c; --amber:#9a6700; --red:#b42318;
+      --radius:18px;
+    }
+    html[data-theme="dark"]{
       --bg:#040811;
       --bg-grad:radial-gradient(ellipse at 70% 0%, rgba(16,185,129,.12), transparent 45%),
                 radial-gradient(ellipse at 15% 20%, rgba(14,165,233,.14), transparent 50%),
@@ -15,6 +38,7 @@
       --card:linear-gradient(160deg,rgba(12,24,45,.96),rgba(7,14,27,.99));
       --card-solid:#0b162a;
       --card-2:#091426;
+      --pill-soft:#12223b;
       --text:#f8fafc;
       --text-soft:#cbd5e1;
       --muted:#94a3b8;
@@ -22,97 +46,104 @@
       --tabs-bg:rgba(9,19,37,.92);
       --chip-bg:rgba(30,41,59,.75);
       --grid-line:rgba(148,163,184,.15);
+      --accent:#16a34a;
+      --accent-2:#15803d;
       --green:#16a34a; --green-glow:#22c55e; --blue:#0ea5e9; --purple:#8b5cf6; --amber:#f59e0b; --red:#dc2626;
-      --radius:18px;
     }
     html[data-theme="light"]{
       --bg:#eef2f7;
-      --bg-grad:radial-gradient(ellipse at 70% 0%, rgba(16,185,129,.08), transparent 45%),
-                radial-gradient(ellipse at 15% 20%, rgba(14,165,233,.08), transparent 50%),
-                #eef2f7;
-      --surface:rgba(255,255,255,.96);
-      --card:linear-gradient(160deg,#ffffff,#f8fafc);
+      --bg-grad:none;
+      --surface:#ffffff;
+      --card:#ffffff;
       --card-solid:#ffffff;
       --card-2:#f1f5f9;
+      --pill-soft:#e2e8f0;
       --text:#0f172a;
       --text-soft:#334155;
       --muted:#64748b;
       --border:rgba(15,23,42,.14);
-      --tabs-bg:rgba(255,255,255,.95);
+      --tabs-bg:#ffffff;
       --chip-bg:#e2e8f0;
       --grid-line:rgba(15,23,42,.12);
+      --accent:#0f5132;
+      --accent-2:#146c43;
     }
     *{box-sizing:border-box}
-    html,body{margin:0;background:var(--bg);background-image:var(--bg-grad);color:var(--text);font-family:"Cairo","Tajawal",system-ui,-apple-system,Tahoma,sans-serif;font-size:14px;overflow-x:hidden;min-height:100vh}
-    .app{max-width:1280px;margin:0 auto;padding:12px 14px 36px}
-    .hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--border);backdrop-filter:blur(10px)}
-    .hdr-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-    .hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-    .brand-box{display:flex;align-items:center;gap:10px}
-    .brand-box strong{font-size:18px;display:block;line-height:1.1}
-    .brand-box small{color:var(--muted);font-size:11px}
-    .logo-badge{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#0ea5e9,#22c55e);color:#041019;font-weight:900;font-size:19px;overflow:hidden;border:1px solid var(--border);flex-shrink:0}
+    html,body{
+      margin:0;background:var(--bg);background-image:var(--bg-grad);color:var(--text);
+      font-family:"IBM Plex Sans Arabic","Cairo",system-ui,-apple-system,Tahoma,sans-serif;
+      font-size:15px;line-height:1.5;overflow-x:hidden;min-height:100vh;
+      font-variant-numeric:tabular-nums;
+    }
+    .app{max-width:1240px;margin:0 auto;padding:12px 14px 40px}
+    .hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:20px;background:var(--surface);border:1px solid var(--border)}
+    .hdr-left,.hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .brand-box{display:flex;align-items:center;gap:11px}
+    .brand-box strong{font-family:"Cairo",sans-serif;font-size:18px;font-weight:800;display:block;line-height:1.15}
+    .brand-box small{color:var(--muted);font-size:12px;font-weight:500}
+    .logo-badge{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:#fff;font-family:"Cairo",sans-serif;font-weight:900;font-size:19px;overflow:hidden;border:1px solid var(--border);flex-shrink:0}
     .logo-badge img{width:100%;height:100%;object-fit:cover;display:block}
     .ico-circle{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--chip-bg);border:1px solid var(--border);color:var(--text);cursor:pointer;position:relative}
     .badge-dot{position:absolute;top:-3px;inset-inline-end:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
-    .offline-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(127,29,29,.22);border:1px solid rgba(239,68,68,.55);color:#ef4444;font-weight:700;font-size:12px}
-    .offline-chip.online{background:rgba(20,83,45,.22);border-color:rgba(34,197,94,.55);color:#16a34a}
+    .offline-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:var(--pill-soft);border:1px solid var(--border);color:var(--text-soft);font-weight:700;font-size:12px}
+    .offline-chip.online{color:var(--accent)}
     .tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px;margin:12px 0 16px;border-radius:22px;background:var(--tabs-bg);border:1px solid var(--border);scrollbar-width:none}
     .tabs::-webkit-scrollbar{display:none}
-    .tab{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:86px;padding:9px 12px;border-radius:16px;border:none;background:transparent;color:var(--text-soft);font-weight:700;font-size:12px;cursor:pointer;transition:.18s}
-    .tab.active{background:linear-gradient(180deg,#22c55e 0%,#15803d 100%);color:#fff;box-shadow:0 6px 20px rgba(34,197,94,.32)}
+    .tab{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:86px;padding:9px 12px;border-radius:16px;border:none;background:transparent;color:var(--text-soft);font-family:"Cairo",sans-serif;font-weight:700;font-size:12.5px;cursor:pointer;transition:.18s}
+    .tab.active{background:var(--accent);color:#fff}
     .sec-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:6px 0 14px}
-    .sec-title h1{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}
-    .sec-title h1::before{content:"";width:5px;height:20px;border-radius:99px;background:var(--green-glow)}
+    .sec-title h1{margin:0;font-family:"Cairo",sans-serif;font-size:21px;font-weight:800;display:flex;align-items:center;gap:8px}
+    .sec-title h1::before{content:"";width:5px;height:20px;border-radius:99px;background:var(--accent)}
     .kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
-    .kpi{position:relative;overflow:hidden;border-radius:18px;padding:14px 16px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:112px}
-    .kpi-ring{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;border:2px solid var(--border);background:var(--card-2)}
+    .kpi{position:relative;overflow:hidden;border-radius:18px;padding:16px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:112px}
+    .kpi-ring{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;border:1px solid var(--border);background:var(--pill-soft);font-size:20px}
     .kpi-meta{text-align:end;flex:1;min-width:0}
-    .kpi-lbl{color:var(--text-soft);font-size:13px;font-weight:700}
-    .kpi-num{font-size:24px;font-weight:900;line-height:1.15;margin:4px 0}
-    .kpi-delta{font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
-    .kpi-wave{position:absolute;inset-inline:0;bottom:0;height:34px;width:100%;opacity:.55;pointer-events:none}
-    .card{border-radius:18px;padding:15px;margin-bottom:14px;background:var(--card);border:1px solid var(--border)}
+    .kpi-lbl{color:var(--muted);font-size:13px;font-weight:600}
+    .kpi-num{font-family:"Cairo",sans-serif;font-size:23px;font-weight:800;line-height:1.2;margin:4px 0}
+    .kpi-delta{font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+    .kpi-wave{position:absolute;inset-inline:0;bottom:0;height:26px;width:100%;opacity:.22;pointer-events:none}
+    .card{border-radius:18px;padding:16px;margin-bottom:14px;background:var(--card);border:1px solid var(--border)}
     .card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-    .card-head h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+    .card-head h3{margin:0;font-family:"Cairo",sans-serif;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px}
     .seg{display:inline-flex;gap:6px}
-    .seg button{padding:5px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card-2);color:var(--text-soft);font-weight:700;cursor:pointer}
-    .seg button.active{background:#16a34a;border-color:#22c55e;color:#fff}
+    .seg button{padding:6px 14px;border-radius:12px;border:1px solid var(--border);background:var(--pill-soft);color:var(--text-soft);font-weight:700;font-size:13px;cursor:pointer}
+    .seg button.active{background:var(--accent);border-color:var(--accent);color:#fff}
     .quick-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-    .qa-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 10px;border-radius:16px;background:var(--card-2);border:1px solid var(--border);color:var(--text);font-weight:800;cursor:pointer}
-    .qa-ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff}
+    .qa-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 10px;border-radius:16px;background:var(--card-2);border:1px solid var(--border);color:var(--text);font-family:"Cairo",sans-serif;font-weight:700;font-size:14px;cursor:pointer}
+    .qa-ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--accent)}
     .rep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     .tw{overflow-x:auto;border-radius:14px;border:1px solid var(--border)}
-    table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
-    th,td{padding:10px 12px;border-bottom:1px solid var(--grid-line);text-align:start}
-    th{background:var(--card-2);color:var(--muted);font-size:12px}
-    .st-pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:800}
-    .st-ok{background:rgba(22,163,74,.18);color:#16a34a;border:1px solid rgba(34,197,94,.4)}.st-err{background:rgba(220,38,38,.18);color:#ef4444;border:1px solid rgba(239,68,68,.4)}.st-warn{background:rgba(245,158,11,.18);color:#d97706;border:1px solid rgba(245,158,11,.4)}
+    table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+    th,td{padding:11px 13px;border-bottom:1px solid var(--grid-line);text-align:start}
+    th{background:var(--card-2);color:var(--muted);font-size:12.5px;font-weight:700}
+    .st-pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:700}
+    .st-ok{background:rgba(15,81,50,.14);color:var(--accent);border:1px solid rgba(15,81,50,.28)}
+    .st-err{background:rgba(180,35,24,.14);color:var(--red);border:1px solid rgba(180,35,24,.28)}
+    .st-warn{background:rgba(154,103,0,.14);color:var(--amber);border:1px solid rgba(154,103,0,.28)}
     .alert-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card-2);border:1px solid var(--border);margin-bottom:8px;cursor:pointer}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:10px}
-    label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:700}
-    input,select{padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--card-2);color:var(--text);font-family:inherit;min-height:40px}
-    button,.btn{border:1px solid var(--border);background:var(--card-2);color:var(--text);padding:8px 13px;border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit}
-    button.ok{background:#16a34a;border-color:#22c55e;color:#fff}
-    button.accent{background:#0284c7;border-color:#38bdf8;color:#fff}
-    button.warn{background:#d97706;border-color:#f59e0b;color:#fff}
-    button.sm{padding:5px 9px;font-size:12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px}
+    label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:600}
+    input,select{padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);color:var(--text);font-family:inherit;font-size:14px;min-height:42px}
+    button,.btn{border:1px solid var(--border);background:var(--pill-soft);color:var(--text);padding:9px 15px;border-radius:12px;font-family:"Cairo",sans-serif;font-weight:700;font-size:14px;cursor:pointer}
+    button.ok{background:var(--accent);border-color:var(--accent);color:#fff}
+    button.accent{background:var(--accent-2);border-color:var(--accent-2);color:#fff}
+    button.warn{background:#9a6700;border-color:#9a6700;color:#fff}
+    button.sm{padding:6px 11px;font-size:12.5px;border-radius:10px}
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     .page{display:none}.page.active{display:block}
-    .notif-pop{position:fixed;top:74px;inset-inline-end:16px;width:min(360px,calc(100vw - 32px));background:var(--card-solid);border:1px solid var(--border);border-radius:16px;padding:12px;box-shadow:0 20px 44px rgba(0,0,0,.35);display:none;z-index:90}
+    .notif-pop{position:fixed;top:74px;inset-inline-end:16px;width:min(360px,calc(100vw - 32px));background:var(--card-solid);border:1px solid var(--border);border-radius:16px;padding:12px;box-shadow:0 16px 36px rgba(23,34,29,.18);display:none;z-index:90}
     .notif-pop.open{display:block}
-    .toast{position:fixed;bottom:18px;inset-inline-start:18px;background:#14532d;color:#dcfce7;padding:10px 15px;border-radius:12px;font-weight:700;display:none;z-index:100}
-    .toast.err{background:#7f1d1d;color:#fee2e2}
-    /* Invoice Template */
-    .inv-sheet{max-width:780px;margin:0 auto;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:14px;padding:24px;font-family:"Cairo","Tajawal",Tahoma,sans-serif}
-    .inv-hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:2px solid #16a34a;padding-bottom:14px;margin-bottom:16px}
-    .inv-logo{width:68px;height:68px;border-radius:12px;border:1px solid #cbd5e1;display:grid;place-items:center;overflow:hidden;background:#f8fafc;font-weight:900;font-size:24px;color:#0f172a}
+    .toast{position:fixed;bottom:18px;inset-inline-start:18px;background:var(--accent);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:100}
+    .toast.err{background:var(--red);color:#fff}
+    .inv-sheet{max-width:780px;margin:0 auto;background:#fff;color:#17221d;border:1px solid #e4dfd5;border-radius:16px;padding:24px;font-family:"IBM Plex Sans Arabic","Cairo",Tahoma,sans-serif}
+    .inv-hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:2px solid #0f5132;padding-bottom:14px;margin-bottom:16px}
+    .inv-logo{width:68px;height:68px;border-radius:14px;border:1px solid #e4dfd5;display:grid;place-items:center;overflow:hidden;background:#f7f5f0;font-weight:900;font-size:24px;color:#0f5132}
     .inv-logo img{width:100%;height:100%;object-fit:cover}
     .inv-sheet table{min-width:0;width:100%;border-collapse:collapse;margin:12px 0}
-    .inv-sheet th,.inv-sheet td{border:1px solid #cbd5e1;padding:8px 10px;color:#0f172a;background:#fff}
-    .inv-sheet th{background:#f1f5f9}
+    .inv-sheet th,.inv-sheet td{border:1px solid #e4dfd5;padding:9px 10px;color:#17221d;background:#fff}
+    .inv-sheet th{background:#f7f5f0}
     .inv-totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-    .inv-box{border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center;background:#f8fafc}
+    .inv-box{border:1px solid #e4dfd5;border-radius:12px;padding:10px;text-align:center;background:#f7f5f0}
     @media (max-width:860px){.rep-grid{grid-template-columns:1fr}}
     @media (max-width:720px){.kpi-grid{grid-template-columns:1fr}.quick-4{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-num{font-size:21px}.inv-totals{grid-template-columns:repeat(2,1fr)}}
     @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:fixed;inset:0;background:#fff;color:#000;padding:12px}}
@@ -174,7 +205,7 @@
         <div class="kpi-grid" id="dashKpis"></div>
         <div class="card">
           <div class="card-head">
-            <h3><span style="color:#22c55e;">📈</span> <span data-t="salesTrend">حركة المبيعات</span></h3>
+            <h3><span data-t="salesTrend">حركة المبيعات</span></h3>
             <div class="seg" id="chartRange">
               <button data-r="7" class="active" data-t="week">أسبوع</button>
               <button data-r="30" data-t="month">شهر</button>
@@ -184,20 +215,20 @@
           <div id="chartBox"></div>
         </div>
         <div class="card">
-          <div class="card-head"><h3><span style="color:#22c55e;">⚡</span> <span data-t="quickActions">إجراءات سريعة</span></h3></div>
+          <div class="card-head"><h3><span data-t="quickActions">إجراءات سريعة</span></h3></div>
           <div class="quick-4">
-            <button class="qa-btn" onclick="goPage('pos')"><span class="qa-ico" style="background:#16a34a;">🧾</span><span data-t="newSale">فاتورة بيع</span></button>
-            <button class="qa-btn" onclick="goPage('pur')"><span class="qa-ico" style="background:#0284c7;">🛒</span><span data-t="newPur">فاتورة شراء</span></button>
-            <button class="qa-btn" onclick="goPage('inv')"><span class="qa-ico" style="background:#8b5cf6;">📦</span><span data-t="addItem">إضافة صنف</span></button>
-            <button class="qa-btn" onclick="goPage('inv_cust')"><span class="qa-ico" style="background:#ea580c;">💳</span><span data-t="receipt">سند قبض</span></button>
+            <button class="qa-btn" onclick="goPage('pos')"><span class="qa-ico">🧾</span><span data-t="newSale">فاتورة بيع</span></button>
+            <button class="qa-btn" onclick="goPage('pur')"><span class="qa-ico">🛒</span><span data-t="newPur">فاتورة شراء</span></button>
+            <button class="qa-btn" onclick="goPage('inv')"><span class="qa-ico">📦</span><span data-t="addItem">إضافة صنف</span></button>
+            <button class="qa-btn" onclick="goPage('inv_cust')"><span class="qa-ico">💳</span><span data-t="receipt">سند قبض</span></button>
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><h3>🕒 <span data-t="recentTx">آخر العمليات</span></h3></div>
+          <div class="card-head"><h3><span data-t="recentTx">آخر العمليات</span></h3></div>
           <div class="tw"><table><thead><tr><th data-t="colType">النوع</th><th data-t="colDate">التاريخ</th><th data-t="colAmount">المبلغ</th><th data-t="colStatus">الحالة</th></tr></thead><tbody id="recentBody"></tbody></table></div>
         </div>
         <div class="card">
-          <div class="card-head"><h3>🔔 <span data-t="alertsNeedReview">تنبيهات تحتاج مراجعة</span></h3></div>
+          <div class="card-head"><h3><span data-t="alertsNeedReview">تنبيهات تحتاج مراجعة</span></h3></div>
           <div id="alertsBox"></div>
         </div>
       </section>
@@ -256,11 +287,10 @@
             <button onclick="printSection('page-core')" data-t="printPdf">طباعة / PDF</button>
           </div>
           <div class="rep-grid">
-            <div class="card" style="margin:0;"><h3>📊 مقارنة الإيرادات والتكاليف وصافي الربح</h3><div id="repBarChart"></div></div>
-            <div class="card" style="margin:0;"><h3>🥧 توزيع الأصول والديون</h3><div id="repDonutChart"></div></div>
+            <div class="card" style="margin:0;"><h3 data-t="revVsCost">مقارنة الإيرادات والتكاليف وصافي الربح</h3><div id="repBarChart"></div></div>
+            <div class="card" style="margin:0;"><h3 data-t="assetDist">توزيع الأصول والديون</h3><div id="repDonutChart"></div></div>
           </div>
         </div>
-
         <div class="card">
           <h3 data-t="statementsTitle">كشوف الحساب التفصيلية</h3>
           <div class="grid">
@@ -291,7 +321,7 @@
           <h3 data-t="settingsTitle">الضبط والهوية</h3>
           <div class="grid">
             <label><span data-t="lblLang">اللغة</span><select id="cfgLang"><option value="ar">العربية</option><option value="en">English</option></select></label>
-            <label><span data-t="lblTheme">المظهر</span><select id="cfgTheme"><option value="dark" data-t="themeDark">داكن</option><option value="light" data-t="themeLight">فاتح</option><option value="auto" data-t="themeAuto">تلقائي</option></select></label>
+            <label><span data-t="lblTheme">المظهر</span><select id="cfgTheme"><option value="warm" data-t="themeWarm">دافئ (ميزاني)</option><option value="dark" data-t="themeDark">داكن</option><option value="light" data-t="themeLight">فاتح</option><option value="auto" data-t="themeAuto">تلقائي</option></select></label>
             <label><span data-t="lblRole">الصلاحية</span><select id="cfgRole"><option value="owner" data-t="roleOwner">مدير</option><option value="accountant" data-t="roleAcc">محاسب</option><option value="cashier" data-t="roleCash">كاشير</option><option value="tech" data-t="roleTech">فني صيانة</option></select></label>
             <label><span data-t="lblShop">اسم المركز</span><input id="cfgShop" /></label>
             <label><span data-t="lblAddr">العنوان</span><input id="cfgAddr" /></label>
@@ -345,13 +375,14 @@
         coreOps:"قيود محاسبية أساسية",opCapital:"إيداع رأس مال",opDrawings:"مسحوبات شخصية",opAsset:"شراء أصل ثابت",opDepr:"إهلاك فترة",
         lblNote:"البيان",postEntry:"ترحيل القيد",trialBalance:"ميزان المراجعة",auditLog:"سجل التدقيق",
         colCode:"الكود",colAcc:"الحساب",colDr:"مدين",colCr:"دائن",colBal:"الرصيد",colTime:"الوقت",colKey:"المفتاح",
-        reportsTitle:"التقارير وكشوف الحساب",statementsTitle:"كشوف الحساب التفصيلية",printPdf:"طباعة / PDF",custStmt:"كشف عميل",supStmt:"كشف مورد",
+        reportsTitle:"التقارير وكشوف الحساب",statementsTitle:"كشوف الحساب التفصيلية",revVsCost:"مقارنة الإيرادات والتكاليف وصافي الربح",assetDist:"توزيع الأصول والديون",
+        printPdf:"طباعة / PDF",custStmt:"كشف عميل",supStmt:"كشف مورد",
         svcTitle:"تذكرة صيانة",lblIssue:"العطل",lblPart:"قطعة غيار",lblFee:"الأجرة",postSvc:"ترحيل الصيانة",
         tradeTitle:"استبدال هاتف مستعمل",lblVal:"التقييم",lblSettle:"التسوية",settleCredit:"خصم من رصيد العميل",postTrade:"ترحيل الاستبدال",
         imeiReg:"تسجيل جهاز IMEI",lblWarranty:"الضمان",save:"حفظ",colInv:"الفاتورة",
         shiftsTitle:"الورديات والإقفال اليومي",openCash:"رصيد افتتاحي (كاش)",countCash:"الكاش الفعلي",countBank:"البنك الفعلي",
         openShift:"فتح وردية",closeShift:"إقفال الوردية",openedAt:"الفتح",closedAt:"الإغلاق",bookVal:"الدفتري",actualVal:"الفعلي",diffVal:"الفرق",
-        settingsTitle:"الضبط والهوية",lblLang:"اللغة",lblTheme:"المظهر",themeDark:"داكن",themeLight:"فاتح",themeAuto:"تلقائي",
+        settingsTitle:"الضبط والهوية",lblLang:"اللغة",lblTheme:"المظهر",themeWarm:"دافئ (ميزاني)",themeDark:"داكن",themeLight:"فاتح",themeAuto:"تلقائي",
         lblRole:"الصلاحية",roleOwner:"مدير",roleAcc:"محاسب",roleCash:"كاشير",roleTech:"فني صيانة",
         lblShop:"اسم المركز",lblAddr:"العنوان",lblCur:"العملة",lblPrefix:"بادئة الفواتير",lblLogoText:"نص/حرف الشعار",
         uploadLogo:"رفع صورة الشعار",clearLogo:"إزالة صورة الشعار",saveCfg:"حفظ الإعدادات",
@@ -394,13 +425,14 @@
         coreOps:"Core Journal Entries",opCapital:"Capital Deposit",opDrawings:"Drawings",opAsset:"Fixed Asset",opDepr:"Depreciation",
         lblNote:"Note",postEntry:"Post Entry",trialBalance:"Trial Balance",auditLog:"Audit Log",
         colCode:"Code",colAcc:"Account",colDr:"Debit",colCr:"Credit",colBal:"Balance",colTime:"Time",colKey:"Key",
-        reportsTitle:"Reports & Statements",statementsTitle:"Detailed Statements",printPdf:"Print / PDF",custStmt:"Customer Statement",supStmt:"Supplier Statement",
+        reportsTitle:"Reports & Statements",statementsTitle:"Detailed Statements",revVsCost:"Revenue vs Costs & Net Profit",assetDist:"Assets & Liabilities Distribution",
+        printPdf:"Print / PDF",custStmt:"Customer Statement",supStmt:"Supplier Statement",
         svcTitle:"Service Ticket",lblIssue:"Issue",lblPart:"Spare Part",lblFee:"Fee",postSvc:"Post Service",
         tradeTitle:"Trade-In",lblVal:"Valuation",lblSettle:"Settlement",settleCredit:"Deduct Customer Debt",postTrade:"Post Trade-In",
         imeiReg:"Register IMEI",lblWarranty:"Warranty",save:"Save",colInv:"Invoice",
         shiftsTitle:"Shifts & Daily Close",openCash:"Opening Cash",countCash:"Counted Cash",countBank:"Counted Bank",
         openShift:"Open Shift",closeShift:"Close Shift",openedAt:"Opened",closedAt:"Closed",bookVal:"Book",actualVal:"Actual",diffVal:"Diff",
-        settingsTitle:"Settings & Identity",lblLang:"Language",lblTheme:"Theme",themeDark:"Dark",themeLight:"Light",themeAuto:"Auto",
+        settingsTitle:"Settings & Identity",lblLang:"Language",lblTheme:"Theme",themeWarm:"Warm (Mizani)",themeDark:"Dark",themeLight:"Light",themeAuto:"Auto",
         lblRole:"Role",roleOwner:"Owner",roleAcc:"Accountant",roleCash:"Cashier",roleTech:"Technician",
         lblShop:"Shop Name",lblAddr:"Address",lblCur:"Currency",lblPrefix:"Invoice Prefix",lblLogoText:"Logo Text",
         uploadLogo:"Upload Logo",clearLogo:"Remove Logo",saveCfg:"Save Settings",
@@ -430,7 +462,7 @@
     ];
     const defaultState=()=>({
       schemaVersion:SCHEMA_VERSION,
-      settings:{shopName:"علاقات سنتر",address:"أبوكرشولا",phone:"",currency:"ج.س",invPrefix:"INV",role:"owner",lang:"ar",theme:"dark",logoText:"ع",logoData:""},
+      settings:{shopName:"علاقات سنتر",address:"أبوكرشولا",phone:"",currency:"ج.س",invPrefix:"INV",role:"owner",lang:"ar",theme:"warm",logoText:"ع",logoData:""},
       counters:{inv:1001,pur:1,rcp:1,pay:1,svc:1,tr:1,adj:1,sh:1},
       syncMeta:{mode:"local_only",pendingCount:0,lastSyncAt:null}, activeShift:null, shifts:[], reminders:[],
       products:[{id:"p1",code:"1001",name:"بطارية هاتف",cost:10000,retail:15000,wholesale:13000,qty:5,minQty:2,needImei:false}],
@@ -443,7 +475,7 @@
     const fmt=(n)=>{const v=Number(n);return Number.isFinite(v)?v.toLocaleString("en-US",{maximumFractionDigits:2}):"0";};
     const canAccount=()=>["owner","accountant"].includes(S.settings.role);
 
-    function logoHtml(cls=""){
+    function logoHtml(){
       if(S.settings.logoData)return`<img src="${S.settings.logoData}" alt="Logo" />`;
       return`<span>${(S.settings.logoText||S.settings.shopName||"ع").slice(0,2)}</span>`;
     }
@@ -452,10 +484,10 @@
       document.documentElement.lang=lang; document.documentElement.dir=lang==="en"?"ltr":"rtl";
       document.querySelectorAll("[data-t]").forEach(el=>{const v=t(el.dataset.t);if(v)el.textContent=v;});
       document.querySelectorAll("[data-t-title]").forEach(el=>{el.title=t(el.dataset.tTitle);});
-      const th=S.settings.theme||"dark";
-      const eff=th==="auto"?(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):th;
+      const th=S.settings.theme||"warm";
+      const eff=th==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"warm"):th;
       document.documentElement.dataset.theme=eff;
-      metaThemeColor.content=eff==="light"?"#eef2f7":"#040811";
+      metaThemeColor.content=eff==="dark"?"#040811":eff==="light"?"#eef2f7":"#f7f5f0";
       hdrLogo.innerHTML=logoHtml();
       cfgLogoPreview.innerHTML=logoHtml();
     }
@@ -500,11 +532,11 @@
       const buckets=labels.map((lbl,i)=>{const d=new Date(Date.now()-(6-i)*(chartDays*86400000/7)).toISOString().slice(0,10);return{lbl,val:S.sales.filter(s=>s.date<=d).reduce((a,s)=>a+s.net,0)};});
       const max=Math.max(1,...buckets.map(b=>b.val)),pts=buckets.map((b,i)=>`${48+i*92},${170-(b.val/max)*135}`);
       chartBox.innerHTML=`<svg viewBox="0 0 680 212" style="width:100%;height:auto;display:block">
-        <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22c55e" stop-opacity=".42"/><stop offset="100%" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>
+        <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
         <line x1="45" y1="35" x2="650" y2="35" stroke="var(--grid-line)"/><line x1="45" y1="102" x2="650" y2="102" stroke="var(--grid-line)"/><line x1="45" y1="170" x2="650" y2="170" stroke="var(--grid-line)"/>
         <polygon points="48,170 ${pts.join(" ")} 600,170" fill="url(#gArea)"/>
-        <polyline fill="none" stroke="#22c55e" stroke-width="3.2" points="${pts.join(" ")}"/>
-        ${buckets.map((b,i)=>{const[x,y]=pts[i].split(",");return`<circle cx="${x}" cy="${y}" r="5" fill="#22c55e" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="198" fill="var(--text-soft)" font-size="12" text-anchor="middle">${b.lbl}</text>`;}).join("")}
+        <polyline fill="none" stroke="var(--accent)" stroke-width="3" points="${pts.join(" ")}"/>
+        ${buckets.map((b,i)=>{const[x,y]=pts[i].split(",");return`<circle cx="${x}" cy="${y}" r="5" fill="var(--accent)" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="198" fill="var(--text-soft)" font-size="12" text-anchor="middle">${b.lbl}</text>`;}).join("")}
       </svg>`;
     }
     document.querySelectorAll("#chartRange button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#chartRange button").forEach(x=>x.classList.remove("active"));b.classList.add("active");chartDays=Number(b.dataset.r);renderChart();}));
@@ -515,12 +547,12 @@
       const profit=rev-cost;
       const maxBar=Math.max(1,rev,cost,Math.abs(profit));
       const bars=[
-        {lbl:S.settings.lang==="en"?"Revenue":"الإيرادات",val:rev,col:"#22c55e"},
-        {lbl:S.settings.lang==="en"?"Costs":"التكاليف",val:cost,col:"#0ea5e9"},
-        {lbl:S.settings.lang==="en"?"Net Profit":"صافي الربح",val:Math.max(0,profit),col:"#8b5cf6"}
+        {lbl:S.settings.lang==="en"?"Revenue":"الإيرادات",val:rev,col:"#0f5132"},
+        {lbl:S.settings.lang==="en"?"Costs":"التكاليف",val:cost,col:"#52796f"},
+        {lbl:S.settings.lang==="en"?"Net Profit":"صافي الربح",val:Math.max(0,profit),col:"#84a98c"}
       ];
       repBarChart.innerHTML=`<svg viewBox="0 0 420 190" style="width:100%;height:auto;display:block">
-        ${bars.map((b,i)=>{const h=Math.max(8,(b.val/maxBar)*120),y=150-h,x=55+i*120;return`<rect x="${x}" y="${y}" width="64" height="${h}" rx="8" fill="${b.col}"/><text x="${x+32}" y="142" fill="#fff" font-size="11" text-anchor="middle">${fmt(b.val)}</text><text x="${x+32}" y="174" fill="var(--text-soft)" font-size="12" text-anchor="middle">${b.lbl}</text>`;}).join("")}
+        ${bars.map((b,i)=>{const h=Math.max(8,(b.val/maxBar)*120),y=150-h,x=55+i*120;return`<rect x="${x}" y="${y}" width="64" height="${h}" rx="10" fill="${b.col}"/><text x="${x+32}" y="142" fill="#fff" font-size="11" text-anchor="middle">${fmt(b.val)}</text><text x="${x+32}" y="174" fill="var(--text-soft)" font-size="12" text-anchor="middle">${b.lbl}</text>`;}).join("")}
       </svg>`;
 
       const stock=S.products.reduce((a,p)=>a+p.qty*p.cost,0);
@@ -530,14 +562,14 @@
       const p1=(stock/tot)*100, p2=(debt/tot)*100, p3=(due/tot)*100;
       repDonutChart.innerHTML=`<div class="row" style="justify-content:space-around;">
         <svg viewBox="0 0 140 140" width="130" height="130">
-          <circle cx="70" cy="70" r="46" fill="none" stroke="#8b5cf6" stroke-width="18" stroke-dasharray="${p1*2.89} 289"/>
-          <circle cx="70" cy="70" r="46" fill="none" stroke="#f59e0b" stroke-width="18" stroke-dasharray="${p2*2.89} 289" stroke-dashoffset="${-p1*2.89}"/>
-          <circle cx="70" cy="70" r="46" fill="none" stroke="#0ea5e9" stroke-width="18" stroke-dasharray="${p3*2.89} 289" stroke-dashoffset="${-(p1+p2)*2.89}"/>
+          <circle cx="70" cy="70" r="46" fill="none" stroke="#0f5132" stroke-width="18" stroke-dasharray="${p1*2.89} 289"/>
+          <circle cx="70" cy="70" r="46" fill="none" stroke="#9a6700" stroke-width="18" stroke-dasharray="${p2*2.89} 289" stroke-dashoffset="${-p1*2.89}"/>
+          <circle cx="70" cy="70" r="46" fill="none" stroke="#84a98c" stroke-width="18" stroke-dasharray="${p3*2.89} 289" stroke-dashoffset="${-(p1+p2)*2.89}"/>
         </svg>
         <div style="line-height:2;">
-          <div>🟣 ${t("kpiStock")}: <strong>${fmt(stock)}</strong></div>
-          <div>🟠 ${t("kpiDebt")}: <strong>${fmt(debt)}</strong></div>
-          <div>🔵 ${t("lblDue")}: <strong>${fmt(due)}</strong></div>
+          <div>● ${t("kpiStock")}: <strong>${fmt(stock)}</strong></div>
+          <div>● ${t("kpiDebt")}: <strong>${fmt(debt)}</strong></div>
+          <div>● ${t("lblDue")}: <strong>${fmt(due)}</strong></div>
         </div>
       </div>`;
     }
@@ -557,17 +589,17 @@
       const stockVal=S.products.reduce((a,p)=>a+p.qty*p.cost,0), debtVal=S.customers.reduce((a,c)=>a+c.debt,0), salesToday=S.sales.filter(s=>s.date===today()).reduce((a,s)=>a+s.net,0);
       const wave=(c)=>`<svg class="kpi-wave" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0,26 Q75,8 150,24 T300,18 L300,40 L0,40 Z" fill="${c}"/></svg>`;
       dashKpis.innerHTML=`
-        <div class="kpi"><div class="kpi-ring" style="color:#38bdf8;">🛒</div><div class="kpi-meta"><div class="kpi-lbl">${t("kpiSales")}</div><div class="kpi-num">${fmt(salesToday)} ${S.settings.currency}</div><div class="kpi-delta" style="color:#38bdf8;">↑ ${S.sales.length} ${t("invoicesCount")}</div></div>${wave("rgba(14,165,233,.32)")}</div>
-        <div class="kpi"><div class="kpi-ring" style="color:#22c55e;">💰</div><div class="kpi-meta"><div class="kpi-lbl">${t("kpiProfit")}</div><div class="kpi-num" style="color:#22c55e;">${fmt(netInc)} ${S.settings.currency}</div><div class="kpi-delta" style="color:#22c55e;">↑ ${t("matchesLedger")}</div></div>${wave("rgba(34,197,94,.32)")}</div>
-        <div class="kpi"><div class="kpi-ring" style="color:#8b5cf6;">📦</div><div class="kpi-meta"><div class="kpi-lbl">${t("kpiStock")}</div><div class="kpi-num">${fmt(stockVal)} ${S.settings.currency}</div><div class="kpi-delta" style="color:#8b5cf6;">↑ ${S.products.length} ${t("itemsCount")}</div></div>${wave("rgba(139,92,246,.32)")}</div>
-        <div class="kpi"><div class="kpi-ring" style="color:#f59e0b;">👥</div><div class="kpi-meta"><div class="kpi-lbl">${t("kpiDebt")}</div><div class="kpi-num" style="color:#f59e0b;">${fmt(debtVal)} ${S.settings.currency}</div><div class="kpi-delta" style="color:#f59e0b;">${S.customers.length} ${t("custsCount")}</div></div>${wave("rgba(245,158,11,.32)")}</div>
+        <div class="kpi"><div class="kpi-ring">🧾</div><div class="kpi-meta"><div class="kpi-lbl">${t("kpiSales")}</div><div class="kpi-num">${fmt(salesToday)} ${S.settings.currency}</div><div class="kpi-delta" style="color:var(--accent);">↑ ${S.sales.length} ${t("invoicesCount")}</div></div>${wave("var(--accent)")}</div>
+        <div class="kpi"><div class="kpi-ring">💰</div><div class="kpi-meta"><div class="kpi-lbl">${t("kpiProfit")}</div><div class="kpi-num" style="color:var(--accent);">${fmt(netInc)} ${S.settings.currency}</div><div class="kpi-delta" style="color:var(--accent);">↑ ${t("matchesLedger")}</div></div>${wave("var(--accent)")}</div>
+        <div class="kpi"><div class="kpi-ring">📦</div><div class="kpi-meta"><div class="kpi-lbl">${t("kpiStock")}</div><div class="kpi-num">${fmt(stockVal)} ${S.settings.currency}</div><div class="kpi-delta" style="color:var(--text-soft);">↑ ${S.products.length} ${t("itemsCount")}</div></div>${wave("var(--accent)")}</div>
+        <div class="kpi"><div class="kpi-ring">👥</div><div class="kpi-meta"><div class="kpi-lbl">${t("kpiDebt")}</div><div class="kpi-num" style="color:var(--amber);">${fmt(debtVal)} ${S.settings.currency}</div><div class="kpi-delta" style="color:var(--amber);">${S.customers.length} ${t("custsCount")}</div></div>${wave("var(--amber)")}</div>
       `;
       recentBody.innerHTML=S.entries.slice(0,8).map(e=>`<tr><td>${e.ref}</td><td>${e.date} ${e.time?.slice(11,16)||""}</td><td>${fmt(e.dr)} ${S.settings.currency}</td><td><span class="st-pill st-ok">${t("completed")}</span></td></tr>`).join("");
       renderChart();
       renderReportCharts(tb);
 
       remBody.innerHTML=(S.reminders||[]).map(r=>`<tr><td>${r.title}</td><td>${r.date||"-"}</td><td>${r.done?t("done"):t("open")}</td><td><button class="sm ok" onclick="toggleRem('${r.id}')">✓</button> <button class="sm" onclick="delRem('${r.id}')">×</button></td></tr>`).join("");
-      cfgLang.value=S.settings.lang||"ar"; cfgTheme.value=S.settings.theme||"dark"; cfgRole.value=S.settings.role||"owner"; cfgShop.value=S.settings.shopName; cfgAddr.value=S.settings.address||""; cfgCur.value=S.settings.currency||"ج.س"; cfgInvPre.value=S.settings.invPrefix||"INV"; cfgLogoText.value=S.settings.logoText||"ع";
+      cfgLang.value=S.settings.lang||"ar"; cfgTheme.value=S.settings.theme||"warm"; cfgRole.value=S.settings.role||"owner"; cfgShop.value=S.settings.shopName; cfgAddr.value=S.settings.address||""; cfgCur.value=S.settings.currency||"ج.س"; cfgInvPre.value=S.settings.invPrefix||"INV"; cfgLogoText.value=S.settings.logoText||"ع";
 
       tbBody.innerHTML=COA.map(a=>{const r=tb[a.code];return`<tr><td>${a.code}</td><td>${r.name}</td><td>${t("accTypes")[a.type]||a.type}</td><td>${fmt(r.dr)}</td><td>${fmt(r.cr)}</td><td><strong>${fmt(r.bal)}</strong></td></tr>`;}).join("");
       auditBody.innerHTML=S.auditLog.slice(0,30).map(x=>`<tr><td>${x.time}</td><td>${x.key}</td><td>${x.action}</td><td>${x.details}</td></tr>`).join("");
@@ -612,8 +644,8 @@
       const rows=(s.items||[]).map(i=>`<tr><td>${i.name}</td><td>${i.imCode||"-"}</td><td>${fmt(i.qty)}</td><td>${fmt(i.price)}</td><td>${fmt(i.qty*i.price)}</td></tr>`).join("");
       printArea.innerHTML=`<div class="inv-sheet">
         <div class="inv-hdr">
-          <div class="row" style="gap:12px;"><div class="inv-logo">${logoHtml()}</div><div><h2 style="margin:0;">${S.settings.shopName}</h2><div style="color:#475569;font-size:12px;">${S.settings.address||""}</div></div></div>
-          <div style="text-align:end;"><strong style="font-size:18px;">${t("invHeading")}</strong><div>${S.settings.invPrefix}-${s.inv}</div><div style="font-size:12px;color:#475569;">${t("invDate")}: ${s.date}</div></div>
+          <div class="row" style="gap:12px;"><div class="inv-logo">${logoHtml()}</div><div><h2 style="margin:0;">${S.settings.shopName}</h2><div style="color:#6c7872;font-size:12px;">${S.settings.address||""}</div></div></div>
+          <div style="text-align:end;"><strong style="font-size:18px;">${t("invHeading")}</strong><div>${S.settings.invPrefix}-${s.inv}</div><div style="font-size:12px;color:#6c7872;">${t("invDate")}: ${s.date}</div></div>
         </div>
         <div style="margin-bottom:10px;"><strong>${t("invCust")}:</strong> ${s.custName}</div>
         <table><thead><tr><th>${t("lblItem")}</th><th>IMEI</th><th>${t("lblQty")}</th><th>${t("lblPrice")}</th><th>${t("lblTotal")}</th></tr></thead><tbody>${rows}</tbody></table>
@@ -639,11 +671,11 @@
     btnSaveImei.addEventListener("click",async()=>{const p=S.products.find(x=>x.id===imProd.value),code=imCode.value.trim();if(!p||!code)return;if(S.imeis.some(i=>i.code.toLowerCase()===code.toLowerCase()))return toast(t("dupCode"),true);S.imeis.unshift({id:uid("im"),prodId:p.id,prodName:p.name,code,warranty:imWar.value,status:"available",inv:null,custName:null});imCode.value="";await saveState();render();toast(t("postedOk"));});
     btnOpenShift.addEventListener("click",async()=>{if(S.activeShift)return;const id=S.counters.sh++,openCash=Number(shOpenCash.value||0);S.activeShift={id,openedAt:now(),openCash,bookCash:calcTB()["1010"].bal};await saveState();render();toast(t("postedOk"));});
     btnCloseShift.addEventListener("click",async()=>{if(!S.activeShift)return;const tb=calcTB(),bookCash=tb["1010"].bal,countCash=Number(shCountCash.value||0),countBank=Number(shCountBank.value||0),diff=countCash-bookCash;if(Math.abs(diff)>0.01)postJournal({key:`SHIFT_DIFF_${S.activeShift.id}`,ref:t("closeShift"),lines:diff>0?[{acc:"1010",dr:diff},{acc:"5200",cr:diff}]:[{acc:"5200",dr:Math.abs(diff)},{acc:"1010",cr:Math.abs(diff)}],note:`#${S.activeShift.id}`});S.shifts.unshift({...S.activeShift,closedAt:now(),bookCash,countCash,countBank,diffCash:diff});S.activeShift=null;await saveState();render();toast(t("postedOk"));});
-    btnCustStatement.addEventListener("click",()=>{const c=S.customers.find(x=>x.id===stCust.value);if(!c)return;const sales=S.sales.filter(s=>s.custId===c.id||s.custName===c.name);const maxS=Math.max(1,...sales.map(s=>s.net));statementBox.innerHTML=`<div class="card" style="margin:0;"><strong>${c.name}</strong> — ${t("debtLabel")}: ${fmt(c.debt)} ${S.settings.currency}${sales.slice(0,5).map(s=>`<div style="margin-top:6px;"><small>${s.date} (${S.settings.invPrefix}-${s.inv})</small><div style="height:10px;border-radius:6px;background:#22c55e;width:${Math.max(6,(s.net/maxS)*100)}%"></div></div>`).join("")}</div>`;});
+    btnCustStatement.addEventListener("click",()=>{const c=S.customers.find(x=>x.id===stCust.value);if(!c)return;const sales=S.sales.filter(s=>s.custId===c.id||s.custName===c.name);const maxS=Math.max(1,...sales.map(s=>s.net));statementBox.innerHTML=`<div class="card" style="margin:0;"><strong>${c.name}</strong> — ${t("debtLabel")}: ${fmt(c.debt)} ${S.settings.currency}${sales.slice(0,5).map(s=>`<div style="margin-top:6px;"><small>${s.date} (${S.settings.invPrefix}-${s.inv})</small><div style="height:10px;border-radius:6px;background:var(--accent);width:${Math.max(6,(s.net/maxS)*100)}%"></div></div>`).join("")}</div>`;});
     btnSupStatement.addEventListener("click",()=>{const s=S.suppliers.find(x=>x.id===stSup.value);if(!s)return;statementBox.innerHTML=`<div class="card" style="margin:0;"><strong>${s.name}</strong> — ${t("dueLabel")}: ${fmt(s.due)} ${S.settings.currency}</div>`;});
     btnPostOp.addEventListener("click",async()=>{if(!canAccount())return toast(t("noRole"),true);const amt=Number(opAmt.value||0);if(amt<=0)return;const ch=opCash.value,note=opNote.value.trim()||opType.value;const lines=opType.value==="capital"?[{acc:ch,dr:amt},{acc:"3000",cr:amt}]:opType.value==="drawings"?[{acc:"3100",dr:amt},{acc:ch,cr:amt}]:opType.value==="fixed_asset"?[{acc:"1500",dr:amt},{acc:ch,cr:amt}]:[{acc:"5300",dr:amt},{acc:"1590",cr:amt}];postJournal({key:`OP_${opType.value}_${Date.now()}`,ref:t("coreOps"),lines,note});opAmt.value="";opNote.value="";await saveState();render();toast(t("postedOk"));});
     btnRunTests.addEventListener("click",runAccountingTests);
-    window.printSection=(id)=>{const el=document.getElementById(id);if(!el)return;printArea.innerHTML=`<div class="inv-sheet"><div class="inv-hdr"><div class="row" style="gap:12px;"><div class="inv-logo">${logoHtml()}</div><div><h2 style="margin:0;">${S.settings.shopName}</h2><div style="color:#475569;font-size:12px;">${S.settings.address||""}</div></div></div><div>${today()}</div></div>${el.innerHTML}</div>`;printArea.style.display="block";window.print();printArea.style.display="none";};
+    window.printSection=(id)=>{const el=document.getElementById(id);if(!el)return;printArea.innerHTML=`<div class="inv-sheet"><div class="inv-hdr"><div class="row" style="gap:12px;"><div class="inv-logo">${logoHtml()}</div><div><h2 style="margin:0;">${S.settings.shopName}</h2><div style="color:#6c7872;font-size:12px;">${S.settings.address||""}</div></div></div><div>${today()}</div></div>${el.innerHTML}</div>`;printArea.style.display="block";window.print();printArea.style.display="none";};
     window.exportCsv=()=>{const tb=calcTB(),rows=[[t("colCode"),t("colAcc"),t("colDr"),t("colCr"),t("colBal")],...COA.map(a=>[a.code,tb[a.code].name,tb[a.code].dr,tb[a.code].cr,tb[a.code].bal])];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"}));a.download=`tb-${today()}.csv`;a.click();};
     window.exportExcel=()=>{const tb=calcTB(),html=`<table border="1">${COA.map(a=>`<tr><td>${a.code}</td><td>${tb[a.code].name}</td><td>${tb[a.code].dr}</td><td>${tb[a.code].cr}</td><td>${tb[a.code].bal}</td></tr>`).join("")}</table>`;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([`\uFEFF${html}`],{type:"application/vnd.ms-excel"}));a.download=`tb-${today()}.xls`;a.click();};
     btnExportJson.addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download=`alagat-${today()}.json`;a.click();});
