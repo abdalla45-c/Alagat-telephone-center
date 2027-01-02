@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>علاقات سنتر ERP — المرحلة 1 (النواة والمحاسبة)</title>
+  <title>علاقات سنتر ERP — المرحلة 2 (الفواتير وIMEI والمرتجع)</title>
   <style>
     :root{--bg:#0b1120;--surface:#111827;--card:#1e293b;--card2:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--accent:#0ea5e9}
     *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-    header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
-    main{max-width:1280px;margin:0 auto;padding:16px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+    header{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+    .layout{display:grid;grid-template-columns:215px 1fr;min-height:calc(100vh - 56px)}
+    aside{background:var(--surface);border-left:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:4px}
+    .nav{width:100%;text-align:right;background:none;border:none;color:var(--muted);padding:9px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+    .nav.active{background:var(--accent);color:#fff}
+    main{max-width:1340px;width:100%;margin:0 auto;padding:16px}
+    .page{display:none}.page.active{display:block}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:10px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
     .stat span{color:var(--muted);font-size:12px;display:block}.stat strong{font-size:18px;display:block;margin-top:4px}
     label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
@@ -19,61 +24,181 @@
     button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
     button.accent{background:var(--accent);border-color:var(--accent);color:#fff}
     button.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+    button.err{background:var(--err);border-color:var(--err);color:#fff}
+    button.sm{padding:4px 8px;font-size:12px}
     .badge{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#14532d;color:#dcfce7}
     .badge.err{background:#7f1d1d;color:#fee2e2}
-    table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}.tw{overflow-x:auto}
+    .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
     th,td{padding:8px;border-bottom:1px solid var(--border);text-align:right}th{background:var(--card2);color:var(--muted)}
     .toast{position:fixed;bottom:16px;left:16px;background:#14532d;color:#dcfce7;padding:10px 14px;border-radius:10px;display:none;z-index:99}
     .toast.err{background:#7f1d1d;color:#fee2e2}
+    @media(max-width:860px){.layout{grid-template-columns:1fr}aside{flex-direction:row;overflow-x:auto;border-left:0;border-bottom:1px solid var(--border)}.nav{width:auto;white-space:nowrap}}
   </style>
 </head>
 <body>
   <header>
-    <div><strong>علاقات سنتر ERP</strong> <span id="healthBadge" class="badge">جاري الفحص</span></div>
+    <div class="row"><strong>علاقات سنتر ERP</strong><span id="healthBadge" class="badge">جاري الفحص</span></div>
     <div class="row">
-      <button class="accent" id="btnMigrate">ترحيل آمن من القواعد السابقة</button>
-      <button class="ok" id="btnRunTests">تشغيل اختبارات المطابقة</button>
+      <button class="ok" id="btnRunTests">اختبارات المطابقة</button>
       <button id="btnExportJson">نسخة JSON</button>
     </div>
   </header>
 
-  <main>
-    <div class="grid" id="kpis"></div>
+  <div class="layout">
+    <aside>
+      <button class="nav active" data-p="core">المحاسبة والمطابقة</button>
+      <button class="nav" data-p="pos">فواتير البيع والمرتجع</button>
+      <button class="nav" data-p="pur">فواتير الشراء والموردون</button>
+      <button class="nav" data-p="inv">المخزون والعملاء</button>
+      <button class="nav" data-p="imei">أجهزة IMEI والضمان</button>
+    </aside>
 
-    <div class="card">
-      <h3>قيود محاسبية أساسية (رأس المال، المسحوبات، الأصول الثابتة، الإهلاك)</h3>
-      <div class="grid">
-        <label>العملية
-          <select id="opType">
-            <option value="capital">إيداع رأس مال (3000)</option>
-            <option value="drawings">مسحوبات شخصية (3100)</option>
-            <option value="fixed_asset">شراء أصل ثابت (1500)</option>
-            <option value="depreciation">إهلاك فترة (5300 / 1590)</option>
-          </select>
-        </label>
-        <label>المبلغ<input id="opAmt" type="number" min="0.01" step="any" /></label>
-        <label>الحساب النقدي (للإيداع/المسحوبات/الشراء)<select id="opCash"><option value="1010">الصندوق (1010)</option><option value="1020">البنك (1020)</option></select></label>
-        <label>البيان / الأصل<input id="opNote" placeholder="مثال: لابتوب محاسبة أو إهلاك يناير" /></label>
-      </div>
-      <button class="ok" id="btnPostOp">ترحيل قيد مزدوج متوازن</button>
-    </div>
+    <main>
+      <!-- Tab 1: Core Accounting & Trial Balance -->
+      <section id="page-core" class="page active">
+        <div class="grid" id="kpis"></div>
+        <div class="card">
+          <h3>قيود محاسبية أساسية (رأس المال، المسحوبات، الأصول الثابتة، الإهلاك)</h3>
+          <div class="grid">
+            <label>العملية
+              <select id="opType">
+                <option value="capital">إيداع رأس مال (3000)</option>
+                <option value="drawings">مسحوبات شخصية (3100)</option>
+                <option value="fixed_asset">شراء أصل ثابت (1500)</option>
+                <option value="depreciation">إهلاك فترة (5300 / 1590)</option>
+              </select>
+            </label>
+            <label>المبلغ<input id="opAmt" type="number" min="0.01" step="any" /></label>
+            <label>الحساب النقدي<select id="opCash"><option value="1010">الصندوق (1010)</option><option value="1020">البنك (1020)</option></select></label>
+            <label>البيان<input id="opNote" placeholder="مثال: لابتوب أو إهلاك" /></label>
+          </div>
+          <button class="ok" id="btnPostOp">ترحيل قيد مزدوج متوازن</button>
+        </div>
+        <div class="card">
+          <h3>ميزان المراجعة والميزانية العمومية</h3>
+          <div class="tw"><table><thead><tr><th>الكود</th><th>الحساب</th><th>التصنيف</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody id="tbBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h3>اختبارات المطابقة وسجل التدقيق</h3>
+          <div id="testLog" style="margin-bottom:10px;color:var(--muted);"></div>
+          <div class="tw"><table><thead><tr><th>الوقت</th><th>المفتاح</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+        </div>
+      </section>
 
-    <div class="card">
-      <h3>ميزان المراجعة والميزانية العمومية</h3>
-      <div class="tw"><table><thead><tr><th>الكود</th><th>الحساب</th><th>التصنيف</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody id="tbBody"></tbody></table></div>
-    </div>
+      <!-- Tab 2: Multi-item POS & Partial Returns -->
+      <section id="page-pos" class="page">
+        <div class="card">
+          <h3>فاتورة بيع متعددة الأصناف</h3>
+          <div class="grid">
+            <label>الصنف<select id="posProd"></select></label>
+            <label>الكمية<input id="posQty" type="number" min="1" value="1" /></label>
+            <label>التسعير<select id="posMode"><option value="retail">تجزئة</option><option value="wholesale">جملة</option></select></label>
+            <label>جهاز IMEI (إن وُجد)<select id="posImei"><option value="">بدون</option></select></label>
+          </div>
+          <button class="accent" id="btnAddCart">+ إضافة سطر للفاتورة</button>
+          <div class="tw" style="margin-top:10px;"><table><thead><tr><th>الصنف</th><th>IMEI</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>حذف</th></tr></thead><tbody id="cartBody"></tbody></table></div>
+          <div class="grid" style="margin-top:10px;">
+            <label>العميل<select id="posCust"><option value="">عميل نقدي</option></select></label>
+            <label>خصم الفاتورة<input id="posDisc" type="number" min="0" step="any" value="0" /></label>
+            <label>قناة الدفع<select id="posCh"><option value="1010">كاش (1010)</option><option value="1020">بنك (1020)</option></select></label>
+            <label>المدفوع الآن<input id="posPaid" type="number" min="0" step="any" value="0" /></label>
+          </div>
+          <div class="row" style="justify-content:space-between;">
+            <div>الصافي: <strong id="posNet">0</strong> | المتبقي (دين): <strong id="posRem">0</strong></div>
+            <button class="ok" id="btnSaveSale">اعتماد وترحيل الفاتورة</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>سجل الفواتير والمرتجعات</h3>
+          <div class="tw"><table><thead><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>الصافي</th><th>المدفوع</th><th>المتبقي</th><th>إجراء</th></tr></thead><tbody id="salesBody"></tbody></table></div>
+        </div>
+      </section>
 
-    <div class="card">
-      <h3>نتائج اختبارات المطابقة وسجل التدقيق</h3>
-      <div id="testLog" style="margin-bottom:10px;color:var(--muted);"></div>
-      <div class="tw"><table><thead><tr><th>الوقت</th><th>المفتاح</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody id="auditBody"></tbody></table></div>
-    </div>
-  </main>
+      <!-- Tab 3: Multi-item Purchases & Suppliers -->
+      <section id="page-pur" class="page">
+        <div class="card">
+          <h3>إضافة مورد</h3>
+          <div class="grid"><input id="supName" placeholder="اسم المورد *" /><input id="supPhone" placeholder="الهاتف" /></div>
+          <button class="accent" id="btnAddSup">حفظ المورد</button>
+        </div>
+        <div class="card">
+          <h3>فاتورة شراء متعددة الأصناف</h3>
+          <div class="grid">
+            <label>الصنف<select id="purProd"></select></label>
+            <label>الكمية<input id="purQty" type="number" min="1" value="1" /></label>
+            <label>تكلفة الوحدة<input id="purCost" type="number" min="0" step="any" /></label>
+          </div>
+          <button class="accent" id="btnAddPurCart">+ إضافة سطر شراء</button>
+          <div class="tw" style="margin-top:10px;"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>التكلفة</th><th>الإجمالي</th><th>حذف</th></tr></thead><tbody id="purCartBody"></tbody></table></div>
+          <div class="grid" style="margin-top:10px;">
+            <label>المورد<select id="purSup"></select></label>
+            <label>القناة<select id="purCh"><option value="1010">كاش (1010)</option><option value="1020">بنك (1020)</option></select></label>
+            <label>المدفوع الآن<input id="purPaid" type="number" min="0" step="any" value="0" /></label>
+          </div>
+          <button class="ok" id="btnSavePur">اعتماد وترحيل الشراء</button>
+        </div>
+        <div class="card">
+          <h3>أرصدة الموردين</h3>
+          <div class="tw"><table><thead><tr><th>المورد</th><th>الهاتف</th><th>المستحق</th><th>سند صرف</th></tr></thead><tbody id="supBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Inventory & Customers -->
+      <section id="page-inv" class="page">
+        <div class="card">
+          <h3>إضافة صنف</h3>
+          <div class="grid">
+            <label>الاسم *<input id="pName" /></label>
+            <label>الباركود<input id="pCode" /></label>
+            <label>التكلفة<input id="pCost" type="number" min="0" step="any" /></label>
+            <label>التجزئة<input id="pRetail" type="number" min="0" step="any" /></label>
+            <label>الجملة<input id="pWholesale" type="number" min="0" step="any" /></label>
+            <label>الكمية<input id="pQty" type="number" min="0" /></label>
+            <label>إلزام IMEI<select id="pNeedImei"><option value="no">لا</option><option value="yes">نعم</option></select></label>
+          </div>
+          <button class="ok" id="btnAddProd">حفظ الصنف</button>
+        </div>
+        <div class="card">
+          <h3>المنتجات والمخزون</h3>
+          <div class="tw"><table><thead><tr><th>الباركود</th><th>الصنف</th><th>الكمية</th><th>التكلفة</th><th>التجزئة</th><th>الجملة</th><th>IMEI</th></tr></thead><tbody id="prodBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h3>العملاء وسندات القبض</h3>
+          <div class="grid"><input id="cName" placeholder="اسم العميل *" /><input id="cPhone" placeholder="الهاتف" /></div>
+          <button class="accent" id="btnAddCust">إضافة عميل</button>
+          <div class="grid" style="margin-top:10px;">
+            <label>العميل<select id="rcpCust"></select></label>
+            <label>المبلغ<input id="rcpAmt" type="number" min="0.01" step="any" /></label>
+            <label>القناة<select id="rcpCh"><option value="1010">كاش</option><option value="1020">بنك</option></select></label>
+          </div>
+          <button class="ok" id="btnSaveRcp">ترحيل سند قبض</button>
+          <div class="tw" style="margin-top:10px;"><table><thead><tr><th>العميل</th><th>الهاتف</th><th>الدين</th></tr></thead><tbody id="custBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Tab 5: IMEI & Warranty -->
+      <section id="page-imei" class="page">
+        <div class="card">
+          <h3>تسجيل جهاز برقم IMEI / السيريال</h3>
+          <div class="grid">
+            <label>الصنف<select id="imProd"></select></label>
+            <label>IMEI / Serial *<input id="imCode" /></label>
+            <label>الضمان حتى<input id="imWar" type="date" /></label>
+          </div>
+          <button class="ok" id="btnSaveImei">حفظ الجهاز</button>
+        </div>
+        <div class="card">
+          <h3>سجل الأجهزة</h3>
+          <div class="tw"><table><thead><tr><th>IMEI</th><th>الصنف</th><th>الحالة</th><th>الفاتورة</th><th>العميل</th><th>الضمان</th></tr></thead><tbody id="imeiBody"></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    const DB_NAME = "alagat_erp_core_v1", STORE = "kv", STATE_KEY = "state", SCHEMA_VERSION = 1;
+    const DB_NAME = "alagat_erp_core_v1", STORE = "kv", STATE_KEY = "state", SCHEMA_VERSION = 2;
     const COA = [
       { code:"1010", name:"الصندوق (كاش)", type:"asset", side:"dr" },
       { code:"1020", name:"البنك / التحويل", type:"asset", side:"dr" },
@@ -95,16 +220,23 @@
     const defaultState = () => ({
       schemaVersion: SCHEMA_VERSION,
       migrationsApplied: [],
+      counters: { inv: 1001, pur: 1, rcp: 1, pay: 1 },
       syncMeta: { mode: "local_only", pendingCount: 0, lastSyncAt: null },
-      products: [], imeis: [], suppliers: [], customers: [], sales: [], purchases: [], expenses: [],
-      entries: [],
-      auditLog: []
+      products: [{ id:"p1", code:"1001", name:"بطارية هاتف", cost:10000, retail:15000, wholesale:13000, qty:5, needImei:false }],
+      imeis: [], suppliers: [], customers: [], sales: [], purchases: [], entries: [], auditLog: []
     });
 
-    let S = defaultState();
+    let S = defaultState(), cart = [], purCart = [];
+    const uid = (p) => `${p}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`;
     const now = () => new Date().toLocaleString("ar-EG");
     const today = () => new Date().toISOString().slice(0,10);
-    const fmt = (n) => Number(n||0).toLocaleString("ar-EG",{maximumFractionDigits:2});
+
+    // Safe numeric formatting (avoids "." artifacts on zero/NaN)
+    const fmt = (n) => {
+      const v = Number(n);
+      if (!Number.isFinite(v)) return "0";
+      return v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    };
 
     function toast(msg, err=false){
       const el=document.getElementById("toast");
@@ -112,41 +244,32 @@
       clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display="none",3200);
     }
 
-    function openDB(name=DB_NAME, store=STORE){
+    function openDB(){
       return new Promise((res,rej)=>{
-        const q=indexedDB.open(name,1);
-        q.onupgradeneeded=()=>{ if(!q.result.objectStoreNames.contains(store)) q.result.createObjectStore(store); };
+        const q=indexedDB.open(DB_NAME,1);
+        q.onupgradeneeded=()=>{ if(!q.result.objectStoreNames.contains(STORE)) q.result.createObjectStore(STORE); };
         q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error);
       });
-    }
-    async function idbGet(dbName, store, key){
-      try{
-        const db=await openDB(dbName,store);
-        return await new Promise(r=>{ const q=db.transaction(store).objectStore(store).get(key); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null); });
-      }catch{ return null; }
     }
     async function saveState(){
       const db=await openDB();
       await new Promise((res,rej)=>{ const tx=db.transaction(STORE,"readwrite"); tx.objectStore(STORE).put(S,STATE_KEY); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
     }
 
-    function audit(idempotencyKey, action, details){
-      S.auditLog.unshift({ time:now(), key:idempotencyKey, action, details });
+    function audit(key, action, details){
+      S.auditLog.unshift({ time:now(), key, action, details });
       if(S.auditLog.length>1000) S.auditLog.pop();
     }
 
-    // Idempotent, balanced double-entry posting
     function postJournal({ key, ref, lines, note="" }){
-      if(!key) throw new Error("مفتاح منع التكرار مطلوب");
       if(S.entries.some(e=>e.key===key)) return { duplicate:true };
       const dr=lines.reduce((a,l)=>a+Number(l.dr||0),0);
       const cr=lines.reduce((a,l)=>a+Number(l.cr||0),0);
       if(Math.abs(dr-cr)>0.01) throw new Error("القيد غير متوازن");
-      const je={ id:"JE_"+Date.now()+"_"+Math.random().toString(36).slice(2,5), key, ref, date:today(), time:now(), dr, cr, note, lines, syncState:"pending" };
-      S.entries.unshift(je);
+      S.entries.unshift({ id:uid("JE"), key, ref, date:today(), time:now(), dr, cr, note, lines, syncState:"pending" });
       S.syncMeta.pendingCount = S.entries.filter(e=>e.syncState==="pending").length;
       audit(key, "ترحيل قيد", `${ref} — ${note} (${fmt(dr)})`);
-      return { duplicate:false, je };
+      return { duplicate:false };
     }
 
     function calcTrialBalance(){
@@ -158,60 +281,34 @@
           map[l.acc].cr += Number(l.cr||0);
         }
       }
-      for(const a of Object.values(map)){
-        a.bal = a.side==="dr" ? (a.dr - a.cr) : (a.cr - a.dr);
-      }
+      for(const a of Object.values(map)) a.bal = a.side==="dr" ? (a.dr - a.cr) : (a.cr - a.dr);
       return map;
-    }
-
-    async function safeMigrateLegacy(){
-      let imported = 0;
-      const sources = [
-        ["alagat_erp_coa_v1","kv","state"],
-        ["alagat_erp_v5","kv","state"],
-        ["alagat_center_erp_db","kv","app_state"]
-      ];
-      for(const [dbn,st,k] of sources){
-        if(S.migrationsApplied.includes(dbn)) continue;
-        const old = await idbGet(dbn,st,k);
-        if(!old) continue;
-        if(Array.isArray(old.products)) for(const p of old.products) if(!S.products.some(x=>x.id===p.id)){ S.products.push(p); imported++; }
-        if(Array.isArray(old.customers)) for(const c of old.customers) if(!S.customers.some(x=>x.id===c.id)) S.customers.push(c);
-        if(Array.isArray(old.suppliers)) for(const s of old.suppliers) if(!S.suppliers.some(x=>x.id===s.id)) S.suppliers.push(s);
-        if(Array.isArray(old.entries)){
-          for(const je of old.entries){
-            const key = "mig_"+dbn+"_"+(je.id||je.ref||Math.random());
-            if(Array.isArray(je.lines)) postJournal({ key, ref:je.ref||"MIG", lines:je.lines, note:"ترحيل قيود سابقة" });
-          }
-        }
-        S.migrationsApplied.push(dbn);
-        audit("mig_"+dbn, "ترحيل قاعدة", `تم دمج ${dbn} دون حذف`);
-      }
-      await saveState(); render();
-      toast(imported ? `تم الترحيل الآمن (${imported} صنف)` : "لا توجد بيانات قديمة إضافية للترحيل");
     }
 
     function runAccountingTests(){
       const checks = [];
-      // 1. Every JE balanced
       const unbalanced = S.entries.filter(e=>Math.abs(e.dr-e.cr)>0.01).length;
       checks.push(unbalanced===0 ? "✔ جميع القيود المزدوجة متوازنة" : `✘ يوجد ${unbalanced} قيد غير متوازن`);
-      // 2. Duplicate IMEI check
       const codes = S.imeis.map(i=>String(i.code||"").toLowerCase()).filter(Boolean);
       const dupImei = codes.length - new Set(codes).size;
       checks.push(dupImei===0 ? "✔ لا يوجد تكرار في أرقام IMEI" : `✘ يوجد ${dupImei} رقم IMEI مكرر`);
-      // 3. Trial balance equation check
       const tb = calcTrialBalance();
       const assets = tb["1010"].bal + tb["1020"].bal + tb["1100"].bal + tb["1200"].bal + (tb["1500"].bal - tb["1590"].bal);
       const liabEq = tb["2100"].bal + (tb["3000"].bal - tb["3100"].bal);
       const netInc = (tb["4000"].bal + tb["4100"].bal) - (tb["5000"].bal + tb["5100"].bal + tb["5200"].bal + tb["5300"].bal);
       const eqDiff = Math.abs(assets - (liabEq + netInc));
-      checks.push(eqDiff<0.01 ? "✔ معادلة الميزانية متطابقة (الأصول = الالتزامات + حقوق الملكية ± صافي الدخل)" : `✘ فرق معادلة الميزانية: ${fmt(eqDiff)}`);
+      checks.push(eqDiff<0.01 ? "✔ معادلة الميزانية متطابقة" : `✘ فرق معادلة الميزانية: ${fmt(eqDiff)}`);
       document.getElementById("testLog").innerHTML = checks.map(c=>`<div>${c}</div>`).join("");
       const ok = checks.every(c=>c.startsWith("✔"));
       healthBadge.textContent = ok ? "النظام متطابق" : "تنبيه مطابقة";
       healthBadge.className = "badge" + (ok ? "" : " err");
     }
+
+    document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>{
+      document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+      document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active"); document.getElementById("page-"+b.dataset.p).classList.add("active"); render();
+    }));
 
     function render(){
       const tb = calcTrialBalance();
@@ -225,46 +322,184 @@
         <div class="card stat"><span>صافي الأصول الثابتة</span><strong>${fmt(fixedNet)}</strong></div>
         <div class="card stat"><span>صافي حقوق الملكية</span><strong>${fmt(equityNet)}</strong></div>
         <div class="card stat"><span>صافي الدخل</span><strong>${fmt(netInc)}</strong></div>
-        <div class="card stat"><span>بانتظار مزامنة (اختياري)</span><strong>${S.syncMeta.pendingCount}</strong></div>
+        <div class="card stat"><span>بانتظار مزامنة (اختياري)</span><strong>${fmt(S.syncMeta.pendingCount)}</strong></div>
       `;
 
       tbBody.innerHTML = COA.map(a=>{
         const r = tb[a.code];
         return `<tr><td>${a.code}</td><td>${a.name}</td><td>${a.type}</td><td>${fmt(r.dr)}</td><td>${fmt(r.cr)}</td><td><strong>${fmt(r.bal)}</strong></td></tr>`;
       }).join("");
-
       auditBody.innerHTML = S.auditLog.slice(0,40).map(x=>`<tr><td>${x.time}</td><td>${x.key}</td><td>${x.action}</td><td>${x.details}</td></tr>`).join("");
+
+      // Selects
+      posProd.innerHTML = S.products.map(p=>`<option value="${p.id}">${p.name} (متاح: ${fmt(p.qty)})</option>`).join("");
+      posImei.innerHTML = `<option value="">بدون</option>` + S.imeis.filter(i=>i.prodId===posProd.value && i.status==="available").map(i=>`<option value="${i.id}">${i.code}</option>`).join("");
+      posCust.innerHTML = `<option value="">عميل نقدي</option>` + S.customers.map(c=>`<option value="${c.id}">${c.name} (دين ${fmt(c.debt)})</option>`).join("");
+      renderCart();
+
+      salesBody.innerHTML = S.sales.map(s=>`<tr><td>#${s.inv}</td><td>${s.date}</td><td>${s.custName}</td><td>${fmt(s.net)}</td><td>${fmt(s.paid)}</td><td>${fmt(s.rem)}</td><td>${s.items.some(x=>x.qty>0)?`<button class="sm warn" onclick="partialReturn('${s.id}')">مرتجع جزئي</button>`:"مُرتجع بالكامل"}</td></tr>`).join("");
+
+      purProd.innerHTML = S.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join("");
+      purSup.innerHTML = S.suppliers.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");
+      renderPurCart();
+      supBody.innerHTML = S.suppliers.map(s=>`<tr><td>${s.name}</td><td>${s.phone||"-"}</td><td>${fmt(s.due)}</td><td>${s.due>0?`<button class="sm accent" onclick="paySup('${s.id}')">سند صرف</button>`:""}</td></tr>`).join("");
+
+      prodBody.innerHTML = S.products.map(p=>`<tr><td>${p.code||"-"}</td><td>${p.name}</td><td>${fmt(p.qty)}</td><td>${fmt(p.cost)}</td><td>${fmt(p.retail)}</td><td>${fmt(p.wholesale)}</td><td>${p.needImei?"إلزامي":"اختياري"}</td></tr>`).join("");
+      rcpCust.innerHTML = S.customers.map(c=>`<option value="${c.id}">${c.name} (${fmt(c.debt)})</option>`).join("");
+      custBody.innerHTML = S.customers.map(c=>`<tr><td>${c.name}</td><td>${c.phone||"-"}</td><td>${fmt(c.debt)}</td></tr>`).join("");
+
+      imProd.innerHTML = S.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join("");
+      imeiBody.innerHTML = S.imeis.map(i=>`<tr><td>${i.code}</td><td>${i.prodName}</td><td>${i.status}</td><td>${i.inv||"-"}</td><td>${i.custName||"-"}</td><td>${i.warranty||"-"}</td></tr>`).join("");
+
       runAccountingTests();
     }
 
+    posProd.addEventListener("change", render);
+
+    function renderCart(){
+      cartBody.innerHTML = cart.map((c,i)=>`<tr><td>${c.name}</td><td>${c.imCode||"-"}</td><td>${fmt(c.qty)}</td><td>${fmt(c.price)}</td><td>${fmt(c.qty*c.price)}</td><td><button class="sm err" onclick="cart.splice(${i},1);renderCart()">×</button></td></tr>`).join("");
+      const sub = cart.reduce((a,c)=>a+c.qty*c.price,0);
+      const disc = Math.max(0,Number(posDisc.value||0));
+      const net = Math.max(0,sub-disc);
+      const paid = Math.min(net,Math.max(0,Number(posPaid.value||0)));
+      posNet.textContent=fmt(net); posRem.textContent=fmt(net-paid);
+      return { net, paid, rem:net-paid };
+    }
+    [posDisc,posPaid].forEach(e=>e.addEventListener("input",renderCart));
+
+    btnAddCart.addEventListener("click",()=>{
+      const p=S.products.find(x=>x.id===posProd.value); if(!p) return;
+      const qty=Math.max(1,Number(posQty.value||1));
+      const reserved = cart.filter(x=>x.prodId===p.id).reduce((a,x)=>a+x.qty,0);
+      if(qty+reserved>p.qty) return toast("الكمية تتجاوز المتاح",true);
+      const imId=posImei.value;
+      if(p.needImei && !imId) return toast("هذا الصنف يتطلب اختيار IMEI",true);
+      if(imId && (qty!==1 || cart.some(x=>x.imId===imId))) return toast("الجهاز محجوز أو الكمية ليست 1",true);
+      const im=imId?S.imeis.find(x=>x.id===imId):null;
+      const price=posMode.value==="wholesale"?p.wholesale:p.retail;
+      cart.push({ prodId:p.id, name:p.name, qty, price, cost:p.cost, imId:im?im.id:"", imCode:im?im.code:"" });
+      renderCart();
+    });
+
+    btnSaveSale.addEventListener("click",async()=>{
+      if(!cart.length) return toast("أضف أصنافاً أولاً",true);
+      const {net,paid,rem}=renderCart();
+      const cust=S.customers.find(c=>c.id===posCust.value);
+      if(rem>0 && !cust) return toast("اختر عميلاً للبيع الآجل/الجزئي",true);
+      const inv=S.counters.inv++, ch=posCh.value;
+      let cogs=0;
+      for(const l of cart){
+        const p=S.products.find(x=>x.id===l.prodId); p.qty-=l.qty; cogs+=l.qty*l.cost;
+        if(l.imId){ const im=S.imeis.find(x=>x.id===l.imId); im.status="sold"; im.inv=`#${inv}`; im.custName=cust?cust.name:"نقدي"; }
+      }
+      if(cust && rem>0) cust.debt+=rem;
+      const lines=[{acc:"4000",cr:net},{acc:"5000",dr:cogs},{acc:"1200",cr:cogs}];
+      if(paid>0) lines.push({acc:ch,dr:paid});
+      if(rem>0) lines.push({acc:"1100",dr:rem});
+      const res=postJournal({ key:`SALE_INV_${inv}`, ref:`INV-${inv}`, lines, note:`بيع ${cust?cust.name:"نقدي"}` });
+      if(res.duplicate) return toast("تم منع تكرار الفاتورة",true);
+      S.sales.unshift({ id:uid("s"), inv, date:today(), custId:cust?cust.id:"", custName:cust?cust.name:"عميل نقدي", net, paid, rem, ch, items:structuredClone(cart) });
+      cart=[]; posDisc.value=0; posPaid.value=0; await saveState(); render(); toast(`تم ترحيل الفاتورة #${inv}`);
+    });
+
+    window.partialReturn = async (id) => {
+      const s=S.sales.find(x=>x.id===id); if(!s) return;
+      const reason=prompt("سبب المرتجع (إلزامي):"); if(!reason) return;
+      const idx=s.items.findIndex(x=>x.qty>0); if(idx<0) return;
+      const line=s.items[idx];
+      const retQty=Number(prompt(`كمية المرتجع من (${line.name}) المتاحة ${line.qty}:`,1)||0);
+      if(retQty<=0 || retQty>line.qty) return toast("كمية غير صحيحة",true);
+      const amt=retQty*line.price, cogsRet=retQty*line.cost;
+      line.qty-=retQty; s.net=Math.max(0,s.net-amt);
+      const p=S.products.find(x=>x.id===line.prodId); if(p) p.qty+=retQty;
+      if(line.imId){ const im=S.imeis.find(x=>x.id===line.imId); if(im){ im.status="returned"; im.inv=null; } }
+      const refund=Math.min(s.paid,amt); s.paid-=refund;
+      const debtRev=Math.max(0,amt-refund);
+      if(debtRev>0 && s.custId){ const c=S.customers.find(x=>x.id===s.custId); if(c) c.debt=Math.max(0,c.debt-debtRev); }
+      s.rem=Math.max(0,s.net-s.paid);
+      const lines=[{acc:"4000",dr:amt},{acc:"1200",dr:cogsRet},{acc:"5000",cr:cogsRet}];
+      if(refund>0) lines.push({acc:s.ch,cr:refund});
+      if(debtRev>0) lines.push({acc:"1100",cr:debtRev});
+      postJournal({ key:`RET_${s.id}_${Date.now()}`, ref:`RET-${s.inv}`, lines, note:reason });
+      await saveState(); render(); toast("تم ترحيل المرتجع");
+    };
+
+    function renderPurCart(){
+      purCartBody.innerHTML = purCart.map((c,i)=>`<tr><td>${c.name}</td><td>${fmt(c.qty)}</td><td>${fmt(c.cost)}</td><td>${fmt(c.qty*c.cost)}</td><td><button class="sm err" onclick="purCart.splice(${i},1);renderPurCart()">×</button></td></tr>`).join("");
+    }
+    btnAddPurCart.addEventListener("click",()=>{
+      const p=S.products.find(x=>x.id===purProd.value); if(!p) return;
+      purCart.push({ prodId:p.id, name:p.name, qty:Math.max(1,Number(purQty.value||1)), cost:Number(purCost.value||p.cost) });
+      renderPurCart();
+    });
+    btnSavePur.addEventListener("click",async()=>{
+      const sup=S.suppliers.find(s=>s.id===purSup.value); if(!sup||!purCart.length) return toast("اختر مورداً وأصنافاً",true);
+      const tot=purCart.reduce((a,c)=>a+c.qty*c.cost,0), paid=Math.min(tot,Math.max(0,Number(purPaid.value||0))), rem=tot-paid;
+      for(const l of purCart){ const p=S.products.find(x=>x.id===l.prodId); if(p){ p.qty+=l.qty; p.cost=l.cost; } }
+      sup.due+=rem;
+      const pno=S.counters.pur++;
+      const lines=[{acc:"1200",dr:tot}];
+      if(paid>0) lines.push({acc:purCh.value,cr:paid});
+      if(rem>0) lines.push({acc:"2100",cr:rem});
+      postJournal({ key:`PUR_${pno}_${Date.now()}`, ref:`PUR-${pno}`, lines, note:`شراء من ${sup.name}` });
+      purCart=[]; purPaid.value=0; await saveState(); render(); toast(`تم ترحيل الشراء #${pno}`);
+    });
+
+    btnAddSup.addEventListener("click",async()=>{ if(!supName.value.trim()) return; S.suppliers.unshift({ id:uid("sup"), name:supName.value.trim(), phone:supPhone.value.trim(), due:0 }); supName.value=""; await saveState(); render(); });
+    window.paySup = async (id) => {
+      const s=S.suppliers.find(x=>x.id===id); if(!s||s.due<=0) return;
+      const amt=Math.min(s.due,Number(prompt(`سند صرف للمورد ${s.name} (المتبقي ${fmt(s.due)}):`,s.due)||0)); if(amt<=0) return;
+      s.due-=amt; const no=S.counters.pay++;
+      postJournal({ key:`PAY_${no}_${Date.now()}`, ref:`PAY-${no}`, lines:[{acc:"2100",dr:amt},{acc:"1010",cr:amt}], note:`سداد ${s.name}` });
+      await saveState(); render(); toast(`تم صرف السند PAY-${no}`);
+    };
+
+    btnAddProd.addEventListener("click",async()=>{
+      if(!pName.value.trim()) return;
+      const qty=Number(pQty.value||0), cost=Number(pCost.value||0);
+      S.products.unshift({ id:uid("p"), code:pCode.value.trim()||String(Date.now()).slice(-6), name:pName.value.trim(), cost, retail:Number(pRetail.value||cost), wholesale:Number(pWholesale.value||cost), qty, needImei:pNeedImei.value==="yes" });
+      if(qty*cost>0) postJournal({ key:`OPEN_INV_${Date.now()}`, ref:"OPEN-INV", lines:[{acc:"1200",dr:qty*cost},{acc:"5200",cr:qty*cost}], note:"رصيد افتتاحي لصنف" });
+      pName.value=""; pCode.value=""; await saveState(); render(); toast("تم حفظ الصنف");
+    });
+    btnAddCust.addEventListener("click",async()=>{ if(!cName.value.trim()) return; S.customers.unshift({ id:uid("c"), name:cName.value.trim(), phone:cPhone.value.trim(), debt:0 }); cName.value=""; await saveState(); render(); });
+    btnSaveRcp.addEventListener("click",async()=>{
+      const c=S.customers.find(x=>x.id===rcpCust.value), amt=Number(rcpAmt.value||0); if(!c||amt<=0) return;
+      c.debt=Math.max(0,c.debt-amt); const no=S.counters.rcp++;
+      postJournal({ key:`RCP_${no}_${Date.now()}`, ref:`RCP-${no}`, lines:[{acc:rcpCh.value,dr:amt},{acc:"1100",cr:amt}], note:`سداد من ${c.name}` });
+      rcpAmt.value=""; await saveState(); render(); toast(`تم ترحيل RCP-${no}`);
+    });
+    btnSaveImei.addEventListener("click",async()=>{
+      const p=S.products.find(x=>x.id===imProd.value), code=imCode.value.trim();
+      if(!p||!code) return;
+      if(S.imeis.some(i=>i.code.toLowerCase()===code.toLowerCase())) return toast("رقم IMEI مكرر",true);
+      S.imeis.unshift({ id:uid("im"), prodId:p.id, prodName:p.name, code, warranty:imWar.value, status:"available", inv:null, custName:null });
+      imCode.value=""; await saveState(); render(); toast("تم تسجيل الجهاز");
+    });
+
     btnPostOp.addEventListener("click",async()=>{
-      const amt = Number(opAmt.value||0); if(amt<=0) return toast("أدخل مبلغاً صحيحاً",true);
-      const ch = opCash.value, note = opNote.value.trim() || opType.value;
-      const key = `${opType.value}_${today()}_${amt}_${note}`;
-      let lines = [];
-      if(opType.value==="capital") lines = [{acc:ch,dr:amt},{acc:"3000",cr:amt}];
-      if(opType.value==="drawings") lines = [{acc:"3100",dr:amt},{acc:ch,cr:amt}];
-      if(opType.value==="fixed_asset") lines = [{acc:"1500",dr:amt},{acc:ch,cr:amt}];
-      if(opType.value==="depreciation") lines = [{acc:"5300",dr:amt},{acc:"1590",cr:amt}];
+      const amt=Number(opAmt.value||0); if(amt<=0) return toast("أدخل مبلغاً صحيحاً",true);
+      const ch=opCash.value, note=opNote.value.trim()||opType.value;
+      const lines = opType.value==="capital" ? [{acc:ch,dr:amt},{acc:"3000",cr:amt}]
+        : opType.value==="drawings" ? [{acc:"3100",dr:amt},{acc:ch,cr:amt}]
+        : opType.value==="fixed_asset" ? [{acc:"1500",dr:amt},{acc:ch,cr:amt}]
+        : [{acc:"5300",dr:amt},{acc:"1590",cr:amt}];
       try{
-        const res = postJournal({ key, ref:opType.value.toUpperCase(), lines, note });
-        if(res.duplicate) return toast("تم منع تكرار القيد تلقائياً",true);
-        opAmt.value=""; opNote.value=""; await saveState(); render(); toast("تم ترحيل القيد المتوازن");
+        const res=postJournal({ key:`OP_${opType.value}_${Date.now()}`, ref:opType.value.toUpperCase(), lines, note });
+        if(res.duplicate) return toast("مكرر",true);
+        opAmt.value=""; opNote.value=""; await saveState(); render(); toast("تم الترحيل");
       }catch(e){ toast(e.message,true); }
     });
 
-    btnMigrate.addEventListener("click", safeMigrateLegacy);
     btnRunTests.addEventListener("click", runAccountingTests);
     btnExportJson.addEventListener("click",()=>{
-      const a=document.createElement("a");
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
-      a.download=`alagat-core-${today()}.json`; a.click();
+      const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
+      a.download=`alagat-stage2-${today()}.json`; a.click();
     });
 
     (async()=>{
-      const v = await idbGet(DB_NAME,STORE,STATE_KEY);
-      if(v && v.entries) S = {...defaultState(),...v};
-      await safeMigrateLegacy();
+      const db=await openDB();
+      const v=await new Promise(r=>{ const q=db.transaction(STORE).objectStore(STORE).get(STATE_KEY); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null); });
+      if(v&&v.entries) S={...defaultState(),...v};
       render();
     })();
   </script>
